@@ -52,6 +52,17 @@ def loudness(path: str) -> list[float]:
     return [sum(map(abs, samples[i : i + step])) / step for i in range(0, len(samples) - step + 1, step)]
 
 
+def shift_audio(source: str, destination: str, seconds: float) -> None:
+    """Copy a take with its audio moved later (or earlier, if negative) against the picture."""
+    shift = f"adelay={seconds * 1000:.0f}:all=1" if seconds > 0 else f"atrim=start={-seconds},asetpts=PTS-STARTPTS"
+    command = [
+        get_ffmpeg_exe(), "-y", "-v", "error", "-i", source,
+        "-c:v", "copy", "-af", f"{_ALIGN_AUDIO},{shift}", "-c:a", "pcm_s16le",
+        destination,
+    ]  # fmt: skip
+    subprocess.run(command, check=True, capture_output=True, creationflags=_NO_WINDOW)
+
+
 def suggest_trim(levels: list[float], duration: float) -> tuple[float, float]:
     """Bounds of the speech in a take, ignoring silence and isolated clicks."""
     if not levels:

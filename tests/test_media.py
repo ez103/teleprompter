@@ -11,6 +11,7 @@ from prompter.media import (
     format_time,
     loudness,
     parse_progress,
+    shift_audio,
     suggest_trim,
 )
 
@@ -56,6 +57,15 @@ def test_trim_suggestion_ignores_clicks():
 @pytest.mark.parametrize("levels", [[], [0.0] * 100, [50.0] * 100])
 def test_trim_suggestion_keeps_everything_without_clear_speech(levels):
     assert suggest_trim(levels, 5.0) == (0.0, 5.0)
+
+
+@pytest.mark.parametrize("shift", [0.2, -0.2])
+def test_shifting_audio_moves_the_sound_but_not_the_picture(take, tmp_path, shift):
+    shifted = str(tmp_path / "shifted.mkv")
+    shift_audio(take, shifted, shift)
+    before, after = suggest_trim(loudness(take), 6.0), suggest_trim(loudness(shifted), 6.0)
+    assert after == pytest.approx((before[0] + shift, before[1] + shift), abs=0.06)
+    assert duration(shifted) == pytest.approx(6.0 + max(shift, 0), abs=0.07)  # nothing is cut off
 
 
 @pytest.mark.parametrize("extension", ["mp4", "mov", "mkv"])
