@@ -1,14 +1,16 @@
-"""First page: paste, type or open a script."""
+"""First page: paste, type or open a script, or reopen an earlier take."""
 
 from PySide6.QtCore import QSettings, Signal
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget
 
+from .recorder import TAKE_FILTER, takes_folder
 from .script import FILE_FILTER, Script, load_text
 from .widgets import label
 
 
 class ScriptPage(QWidget):
     ready = Signal(Script)
+    take_chosen = Signal(str)  # path of an earlier take
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -22,7 +24,8 @@ class ScriptPage(QWidget):
         header = QHBoxLayout()
         header.addWidget(label("Script", "title"))
         header.addStretch()
-        header.addWidget(QPushButton("Open file…", clicked=self._browse))
+        header.addWidget(QPushButton("Open a take…", clicked=self._browse_takes))
+        header.addWidget(QPushButton("Open script…", clicked=self._browse))
         footer = QHBoxLayout()
         footer.addWidget(self._summary)
         footer.addStretch()
@@ -60,6 +63,11 @@ class ScriptPage(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, "Open script", filter=FILE_FILTER)
         if path:
             self.open_file(path)
+
+    def _browse_takes(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(self, "Open a take", str(takes_folder()), TAKE_FILTER)
+        if path:
+            self.take_chosen.emit(path)
 
     def _summarise(self) -> None:
         script = Script.parse(self._editor.toPlainText())

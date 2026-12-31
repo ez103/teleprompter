@@ -161,6 +161,10 @@ class StudioPage(QWidget):
         layout.addStretch()
         return panel
 
+    @property
+    def has_script(self) -> bool:
+        return bool(self._script.spoken)
+
     # Opening and closing: devices are only in use while this page is open
 
     def open(self, script: Script | None = None) -> None:

@@ -53,7 +53,7 @@ class ReviewPage(QWidget):
         self._player.positionChanged.connect(self._on_position)
         self._player.playbackStateChanged.connect(self._on_playback)
         self._player.mediaStatusChanged.connect(self._on_media_status)
-        self._player.errorOccurred.connect(lambda _, message: self._warn("Couldn't play the take", message))
+        self._player.errorOccurred.connect(self._on_player_error)
         self._exporter = Exporter(self)
         self._exporter.progress.connect(lambda percent: self._progress.setValue(percent))
         self._exporter.finished.connect(self._on_exported)
@@ -151,8 +151,8 @@ class ReviewPage(QWidget):
         copy = str(Path(self._workspace.name) / f"{Path(self._take).stem} {offset}.mkv")
         try:
             shift_audio(self._take, copy, offset / 1000)
-        except (CalledProcessError, OSError) as error:
-            self._warn("Couldn't adjust the audio", f"Using the original recording instead.\n\n{error}")
+        except (CalledProcessError, OSError):
+            self._warn("Couldn't adjust the audio", "The original recording will be used instead.")
             return self._take
         return copy
 
@@ -187,6 +187,11 @@ class ReviewPage(QWidget):
         self._seek(max(start, position))
         self._player.setPlaybackRate(self._edit.speed)
         self._player.play() if playing else self._player.pause()  # pausing shows the current frame
+
+    def _on_player_error(self, _, message: str) -> None:
+        self._warn("Couldn't play the take", message)
+        if not self._duration:  # it never opened, so there is nothing to review
+            self._retake()
 
     # Editing
 

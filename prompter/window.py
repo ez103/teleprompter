@@ -20,9 +20,10 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self._pages)
 
         self.script_page.ready.connect(self._show_studio)
+        self.script_page.take_chosen.connect(self._show_review)
         self.studio.edit_requested.connect(self._show_script)
         self.studio.recorded.connect(self._show_review)
-        self.review.retake_requested.connect(self._show_studio)
+        self.review.retake_requested.connect(self._leave_review)
         QShortcut(QKeySequence("F11"), self, activated=self._toggle_full_screen)
 
     def _show_script(self) -> None:
@@ -37,6 +38,10 @@ class MainWindow(QMainWindow):
         self.studio.close_devices()
         self._pages.setCurrentWidget(self.review)
         self.review.open(path)
+
+    def _leave_review(self) -> None:
+        """Record again, or choose a script first if a take was opened without one."""
+        self._show_studio() if self.studio.has_script else self._show_script()
 
     def _toggle_full_screen(self) -> None:
         self.showMaximized() if self.isFullScreen() else self.showFullScreen()

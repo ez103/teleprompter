@@ -10,6 +10,8 @@ Double-click `Teleprompter.bat` to start. The first run on a new computer instal
 2. **Studio**: press Space to record. Read words dim and the script follows you. It waits while you ad-lib and moves with you if you skip ahead or start a sentence again.
 3. **Review**: drag the yellow handles or accept the suggested trim. Enter a time limit to have the speed set for you, or choose the speed yourself. Your voice keeps its pitch. If your lips and voice don't line up, move the audio sync slider while the take plays. The setting is remembered for later takes.
 
+To work on an earlier recording, click **Open a take** on the first screen.
+
 | Key | Action |
 | --- | --- |
 | Space | Record or stop, play or pause |

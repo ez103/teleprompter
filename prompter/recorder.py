@@ -17,6 +17,7 @@ from PySide6.QtMultimedia import (
 )
 
 MIN_HEIGHT = 360
+TAKE_FILTER = "Videos (*.mp4 *.mov *.mkv)"
 
 
 def takes_folder() -> Path:
